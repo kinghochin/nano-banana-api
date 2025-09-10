@@ -1,0 +1,38 @@
+# .github/workflows/copilot-deploy.yml
+
+name: Copilot Deploy
+
+on:
+  push:
+    branches:
+      - develop-ec2
+      - main-ecs
+      - development-ecs
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to deploy'
+        required: true
+        default: 'add-ingest-service'
+      environment:
+        description: 'Environment to deploy'
+        required: true
+        default: 'development'
+
+jobs:
+  deploy-to-ingest:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          ref: ${{ github.event.inputs.branch }}
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: eu-north-1
